@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prospecção de clientes</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6fa;--surface:#fff;--ink:#12233d;--mute:#5b6b82;--line:#d8e0ea;--accent:#ffd23f;--wa:#1f9d6b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1829;--surface:#16263d;--ink:#eef3fa;--mute:#9fb0c6;--line:#27405f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1829;--surface:#16263d;--ink:#eef3fa;--mute:#9fb0c6;--line:#27405f}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;line-height:1.5}
+h1,h2{font-family:"Bricolage Grotesque","DM Sans",sans-serif;letter-spacing:-.02em;margin:0}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:2rem;font-weight:800}
+.sub{color:var(--mute);margin:6px 0 18px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.stat b{font-size:1.3rem;display:block;font-family:"Bricolage Grotesque",sans-serif}
+.stat span{font-size:.85rem;color:var(--mute)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px}
+summary{cursor:pointer;font-weight:700}
+textarea,input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.5em .7em;width:100%}
+textarea{min-height:110px;margin-top:10px}
+.hint{font-size:.85rem;color:var(--mute);margin:6px 0 0}
+.bar{display:grid;gap:8px;grid-template-columns:1fr;margin-bottom:12px}
+@media(min-width:640px){.bar{grid-template-columns:2fr 1fr 1fr}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:.4em .9em;border-radius:99px;font:inherit;font-size:.92rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:grid;gap:10px}
+.card h2{font-size:1.15rem;font-weight:800}
+.meta{color:var(--mute);font-size:.9rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-block;padding:.5em 1em;border-radius:8px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:transparent;font-size:.92rem;cursor:pointer;font-family:inherit}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.card select{width:auto}
+.card[data-s="won"]{border-color:var(--wa)}
+.card[data-s="hassite"],.card[data-s="lost"]{opacity:.6}
+.add{display:grid;gap:8px;grid-template-columns:1fr;margin-top:10px}
+@media(min-width:640px){.add{grid-template-columns:2fr 1.4fr 1.2fr 1.2fr auto}}
+.gen{display:grid;gap:8px;grid-template-columns:1fr;margin-top:10px}
+@media(min-width:640px){.gen{grid-template-columns:1fr 1fr .5fr auto}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:8px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.tab{border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);font:inherit;font-weight:700;padding:.6em 1em;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.prev{width:100%;height:540px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:12px}
+.ai .row{margin-top:10px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.thumbs div{position:relative}
+.thumbs img{width:88px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.thumbs .btn{position:absolute;top:3px;right:3px;padding:0 .45em;line-height:1.4;background:var(--surface)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Prospecção de clientes</h1>
+<p class="sub">Empresas de todo o Brasil para oferecer sites. Abra cada uma no Google Maps, veja se tem site e marque o status.</p>
+
+<div class="tabs" role="tablist"><button class="tab" data-t="p" aria-selected="true">Prospecção</button><button class="tab" data-t="s" aria-selected="false">Criar site com IA</button></div>
+<div id="tab-p">
+<div class="stats" id="stats"></div>
+
+<details>
+  <summary>Mensagem do WhatsApp</summary>
+  <textarea id="msg" aria-label="Mensagem do WhatsApp"></textarea>
+  <p class="hint">Use {nome} para inserir o nome da empresa. A mensagem fica salva neste navegador.</p>
+</details>
+
+<div class="bar">
+  <input id="q" type="search" placeholder="Buscar empresa" aria-label="Buscar empresa">
+  <select id="st" aria-label="Filtrar por status">
+    <option value="">Todos os status</option>
+    <option value="new">Novo</option>
+    <option value="nosite">Sem site</option>
+    <option value="hassite">Já tem site</option>
+    <option value="contacted">Contatado</option>
+    <option value="won">Fechado</option>
+    <option value="lost">Sem interesse</option>
+  </select>
+  <select id="ct" aria-label="Filtrar por cidade"></select>
+</div>
+<div class="chips" id="cats"></div>
+<div id="list"></div>
+
+<details open>
+  <summary>Buscar em qualquer cidade do Brasil</summary>
+  <div class="gen">
+    <select id="g-c" aria-label="Tipo de negócio"><option>padaria</option><option>restaurante</option><option>barbearia</option><option>salão de beleza</option><option>oficina mecânica</option><option>oficina de motos</option><option>loja de roupas</option><option>materiais de construção</option><option>academia</option><option>pet shop</option><option>clínica</option></select>
+    <input id="g-ci" list="cidades" placeholder="Cidade (ex.: Cascavel)" aria-label="Cidade">
+    <select id="g-uf" aria-label="Estado"><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option selected>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select>
+    <datalist id="cidades"><option value="Cascavel"><option value="Curitiba"><option value="Londrina"><option value="Maringá"><option value="Ponta Grossa"><option value="Foz do Iguaçu"><option value="Guarapuava"><option value="Toledo"><option value="Dois Vizinhos"><option value="Realeza"><option value="Santo Antônio do Sudoeste"><option value="Salto do Lontra"><option value="Medianeira"><option value="Umuarama"></datalist>
+    <a class="btn" id="g-a" target="_blank" rel="noopener">Abrir no Google Maps</a>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn wa" id="g-auto">Buscar empresas automaticamente</button><span class="hint" id="g-s"></span></div>
+  <p class="hint">A busca automática traz nome, endereço e telefone, mas não diz se a empresa tem site: confirme no Maps. O Maps lista as empresas da cidade. Abra as que têm poucas avaliações, veja se aparece o botão “Site” e adicione aqui as que não têm.</p>
+</details>
+
+<details>
+  <summary>Adicionar empresa</summary>
+  <div class="add">
+    <input id="a-n" placeholder="Nome da empresa" aria-label="Nome da empresa">
+    <input id="a-p" placeholder="Telefone com DDD" inputmode="tel" aria-label="Telefone">
+    <input id="a-c" placeholder="Categoria" aria-label="Categoria">
+    <input id="a-ci" placeholder="Cidade e UF" aria-label="Cidade e estado">
+    <button class="btn" id="a-b">Adicionar</button>
+  </div>
+</details>
+</div>
+<div id="tab-s" class="ai" hidden>
+  <p class="sub">Descreva o site e a IA cria na hora. Depois peça ajustes e baixe o arquivo.</p>
+  <label for="ai-p" class="meta">Descreva o site</label>
+  <textarea id="ai-p" placeholder="Ex.: site para a padaria Sabor & Cia em Francisco Beltrão, cores quentes, com cardápio, horários, endereço e botão de WhatsApp."></textarea>
+  <div class="row"><label class="btn" for="ai-i">Adicionar fotos</label><span class="hint">Opcional, até 6. A IA olha as fotos e coloca no site.</span></div>
+  <input id="ai-i" type="file" accept="image/*" multiple hidden>
+  <div class="thumbs" id="ai-t"></div>
+  <div class="row">
+    <button class="btn wa" id="ai-go">Criar site</button>
+    <button class="btn" id="ai-stop" hidden>Parar</button>
+    <button class="btn" id="ai-dl" hidden>Baixar site (.html)</button>
+    <span class="hint" id="ai-s"></span>
+  </div>
+  <iframe id="ai-f" class="prev" title="Prévia do site" sandbox="allow-scripts" hidden></iframe>
+  <div id="ai-ref" hidden>
+    <textarea id="ai-r" style="min-height:70px" placeholder="Peça um ajuste: deixe o fundo escuro, troque o título, adicione uma seção de preços..." aria-label="Pedir ajuste"></textarea>
+    <div class="row"><button class="btn" id="ai-adj">Ajustar site</button></div>
+  </div>
+</div>
+</div>
+
+<script>
+function getPw(){var p="";try{p=localStorage.getItem("app-pw")||""}catch(e){}if(!p){p=window.prompt("Senha de acesso")||"";try{localStorage.setItem("app-pw",p)}catch(e){}}return encodeURIComponent(p)}
+function badPw(){try{localStorage.removeItem("app-pw")}catch(e){}}
+var SAMPLE=async function(turns,o){
+  o=o||{};var body={messages:turns},res;
+  if(o.images&&o.images.length)body.images=PH.map(function(u){return u.split(",")[1]});
+  try{res=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json","x-app-password":getPw()},body:JSON.stringify(body),signal:o.signal})}
+  catch(e){throw{code:e&&e.name==="AbortError"?"cancelled":"unavailable"}}
+  if(res.status===401){badPw();throw{code:"not_granted"}}
+  if(res.status===429)throw{code:"rate_limited"};
+  if(!res.ok)throw{code:res.status===413?"prompt_too_large":"unavailable"};
+  var rd=res.body.getReader(),dec=new TextDecoder(),text="";
+  try{for(;;){var c=await rd.read();if(c.done)break;text+=dec.decode(c.value,{stream:true});if(o.onText)o.onText({text:text})}}
+  catch(e){throw{code:e&&e.name==="AbortError"?"cancelled":"unavailable"}}
+  var cut=/\n\[\[CORTADO\]\]$/.test(text);if(cut)text=text.replace(/\n\[\[CORTADO\]\]$/,"");
+  return{text:text,truncated:cut}
+};
+SAMPLE.limits=async function(){return{images:true}};
+var MCP={callTool:async function(server,tool,args){
+  var r;try{r=await fetch("/api/search",{method:"POST",headers:{"content-type":"application/json","x-app-password":getPw()},body:JSON.stringify({query:args.query})})}catch(e){throw{code:"server_unavailable"}}
+  if(r.status===401){badPw();throw{code:"consent_required"}}
+  if(r.status===500)throw{code:"server_not_connected"};
+  if(!r.ok)throw{code:"server_unavailable"};
+  return{payload:await r.json()}
+}};
+var DLSHIM={save:function(o){try{var b=new Blob([o.data],{type:"text/html"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);return Promise.resolve()}catch(e){return Promise.reject(e)}}};
+var BASE=[
+["Doceria Schultz","Alimentação","R. Barão do Cerro Azul, 94 – Centro","5546991124404",4.7,154,"ChIJfxQdxp2r8ZQR63QOfcDZFy4"],
+["Restaurante Águia","Alimentação","R. Francisco Ioth","5546991161967",4.8,133,"ChIJydYaUt6q8ZQRIQbbiWQTojs"],
+["Prata Grill Restaurante e Churrascaria","Alimentação","Av. Iguaçu – São Cristóvão","5546991144175",4.3,254,"ChIJTRUreUer8ZQRJWp6QfjLQ6U"],
+["Pizza Set","Alimentação","Av. Iguaçu – Centro","554635451076",4.5,137,"ChIJyy-LqSGr8ZQR_-My3voW6dc"],
+["Restaurante do Ronaldo","Alimentação","Av. Iguaçu, 783 – Centro","554635451194",4.1,246,"ChIJDRHoTyir8ZQRxpVo8QIHgns"],
+["Iguaçu Motos e Náutica","Oficinas","R. Angelin Grahl, 24","5546999849053",5,5,"ChIJv0P_KmFT8JQRrRtuXv5lz7Q"],
+["Mega Motos Oficina Multimarcas","Oficinas","R. Otacilio Rodrigues – Centro","5546999163704",4.7,7,"ChIJfaZ6UiOr8ZQRFr40TUA4tg8"],
+["Machado Moto Bike","Oficinas","Av. Iguaçu – Centro","5546999051283",4.5,10,"ChIJ232CHvur8ZQRc9RdAhfzndI"],
+["Pauli Motos","Oficinas","Av. Iguaçu, 923 – Centro","5546991267674",1,1,"ChIJp5ku9W6r8ZQRv8fDYm-y8U0"],
+["Barbearia Excelência","Beleza","R. Otacilio Rodrigues, 822","5554991394036",5,10,"ChIJPxw16Rar8ZQRczDsWHcf6Fw"],
+["Barbearia do Diogo","Beleza","Av. Iguaçu, 753 – Centro","5546991176829",4.9,19,"ChIJGR4A8qOr8ZQR9OV2EVZOp0I"],
+["Salão da Gabi","Beleza","Av. Iguaçu, 588 – Centro","5546991292536",5,8,"ChIJQcZ0T9qr8ZQRtLQy_HZwI8g"],
+["Barbearia Burgrever","Beleza","R. Cristóvão Colombo – Centro","5546991259390",5,1,"ChIJqcfKMwCr8ZQREw6K-fSH4YM"],
+["Constru&Cia C. Schimitz","Construção","R. Otacilio Rodrigues, 469","554635451094",4.8,49,"ChIJy5p-wY6r8ZQR_1r7j_1u8YM"],
+["Polidoro Bem Viver","Construção","R. Pres. Kennedy, 229","5546920002170",4.6,129,"ChIJaQmybier8ZQRFfjTIebwpIA"],
+["Vendruscolo Materiais de Construção","Construção","Av. Iguaçu, 842","554635451273",4.8,17,"ChIJgZgu0tRU8JQR-JzdIrCzspU"],
+["Vissoto Materiais de Construção","Construção","Av. Iguaçu, 881","554635451816",4.5,8,"ChIJ8R1bYair8ZQR6QQw2HL7o2M"]
+].concat([
+["Panificadora Cravo e Canela","Alimentação","Av. Atílio Fontana, 3925 – Pinheirinho","554635272646",4.6,412,"ChIJ_YutuD9t8JQRFMDLLsY4d6I","Francisco Beltrão"],
+["Restaurante e Panificadora Doce Pão","Alimentação","Av. União da Vitória, 1088 – Vila Nova","554630551548",4.2,635,"ChIJuc5GmywN8JQRggJuubdHEyI","Francisco Beltrão"],
+["Frantchesco Barber Shop","Beleza","Av. Antônio de Paiva Cantelmo, 390 – Centro","554626011997",4.9,294,"ChIJOyQRWi0N8JQRVm9b1NC6IGQ","Francisco Beltrão"],
+["Barbearia Deluca","Beleza","R. Florianópolis, 914 – Alvorada","5546999379166",5,373,"ChIJ9QOrPf9z8JQR17C5WpJcF9M","Francisco Beltrão"],
+["Barbearia Don Costa","Beleza","R. Ponta Grossa, 1777 – Centro","5546999269362",5,131,"ChIJzYr1Tsxz8JQRHy1A3hJjycU","Francisco Beltrão"],
+["Salão Figaro","Beleza","R. Maranhão, 233 – Centro","554635234131",4.9,110,"ChIJC5j7dtFy8JQRB9q6AV98ALo","Francisco Beltrão"],
+["Barbearia Deluca – Centro","Beleza","R. Palmas, 1515 – Centro","5546999750624",5,117,"ChIJh74P6a1z8JQReUMZaioWvvo","Francisco Beltrão"],
+["Barbero’s","Beleza","R. São Paulo, 1363 – Centro","554626010747",4.9,138,"ChIJIScwl8xz8JQRo2ago1xljwU","Francisco Beltrão"],
+["Madri Profissional","Beleza","R. Caramuru, 1267 – Centro","5546991137285",5,93,"ChIJRTAhav1T5ZQR07qVAMOa8uY","Pato Branco"],
+["Espaço Alquimia","Beleza","R. Tocantins, 1040 – São Vicente","554632244796",4.9,92,"ChIJt-864ZFS5ZQRTHCJNF0XeD8","Pato Branco"],
+["Studio Moriá","Beleza","R. Tocantins, 2154 – Centro","5546991413331",4.8,407,"ChIJmWtoCvJS5ZQRhxo06FODn14","Pato Branco"],
+["Chris Trattoria","Alimentação","R. Carmela Bortot, 1419 – Bortot","5546991310028",4.8,468,"ChIJq4k9gcxT5ZQRfapUZZqPdhU","Pato Branco"],
+["Sauti Gastronomia","Alimentação","R. Osvaldo Aranha, 678 – Centro","554632254374",4.8,163,"ChIJNUjcdK9T5ZQRy09FqpaU2Zk","Pato Branco"],
+["Mari Restaurante","Alimentação","R. Guairacás, 1213 – Centro","5546999127749",4.8,107,"ChIJAbVN-QEj8ZQRQJkrWuFdbuU","Capanema"],
+["Restaurante Ampessan","Alimentação","Av. Independência, 1217 – Centro","5546999228571",4.6,971,"ChIJ8eGc25kj8ZQRGmpcl8b5_eA","Capanema"],
+["Kabana Grill","Alimentação","BR-163, 86 – São José Operário","5546999332971",4.6,263,"ChIJixuq-9kj8ZQRGIRju8kIPnI","Capanema"],
+["Maverick Burgers","Alimentação","Av. Brasil, 940 – Centro","5546999058063",4.8,92,"ChIJVY7Xt4Ej8ZQRH70oSxCUEig","Capanema"],
+["Estúdio Simoni Dahlem","Beleza","R. Mato Grosso, 1482 – Centro","5546999327393",5,5,"ChIJMbLIXr0j8ZQR7tXpPd1Y1-c","Capanema"],
+["Salão Realce Cabeleireiro","Beleza","Av. Pedro Viriato Parigot de Souza, 934","554635521458",5,8,"ChIJ57dkCZQj8ZQRjxCe_wBaPGU","Capanema"]
+]);
+var ST={new:"Novo",nosite:"Sem site",hassite:"Já tem site",contacted:"Contatado",won:"Fechado",lost:"Sem interesse"};
+var DEF="Olá! Vi a {nome} no Google Maps e percebi que ainda não tem um site próprio. Eu crio sites profissionais para negócios da região, com fotos, endereço, horários e botão de WhatsApp. Posso te mostrar alguns exemplos?";
+var S={status:{},msg:DEF,extra:[]},cat="",CT="";
+try{var r=localStorage.getItem("prospect-v1");if(r){var p=JSON.parse(r);S.status=p.status||{};S.msg=p.msg||DEF;S.extra=p.extra||[]}}catch(e){}
+function save(){try{localStorage.setItem("prospect-v1",JSON.stringify(S))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function all(){return BASE.concat(S.extra)}
+function st(id){return S.status[id]||"new"}
+function fmt(p){var d=p.replace(/^55/,"");var a=d.slice(0,2),n=d.slice(2);return "("+a+") "+(n.length==9?n.slice(0,5)+"-"+n.slice(5):n.slice(0,4)+"-"+n.slice(4))}
+function city(i){return i[7]||"Nova Prata do Iguaçu"}
+function fillCities(){var s=document.getElementById("ct"),cs=[];all().forEach(function(i){var c=city(i);if(cs.indexOf(c)<0)cs.push(c)});s.innerHTML='<option value="">Todas as cidades</option>'+cs.map(function(c){return '<option'+(c==CT?" selected":"")+'>'+esc(c)+'</option>'}).join("")}
+function render(){fillCities();
+  var items=all(),q=document.getElementById("q").value.toLowerCase(),f=document.getElementById("st").value;
+  var cats=[];items.forEach(function(i){if(cats.indexOf(i[1])<0)cats.push(i[1])});
+  document.getElementById("cats").innerHTML=["Todas"].concat(cats).map(function(c){var v=c=="Todas"?"":c;return '<button class="chip" data-c="'+esc(v)+'" aria-pressed="'+(cat==v)+'">'+esc(c)+'</button>'}).join("");
+  var cnt={};items.forEach(function(i){var s=st(i[6]);cnt[s]=(cnt[s]||0)+1});
+  document.getElementById("stats").innerHTML=[["Empresas",items.length],["Sem site",cnt.nosite||0],["Contatados",cnt.contacted||0],["Fechados",cnt.won||0]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
+  var out=items.filter(function(i){return (!cat||i[1]==cat)&&(!CT||city(i)==CT)&&(!f||st(i[6])==f)&&(!q||i[0].toLowerCase().indexOf(q)>=0)}).map(function(i){
+    var s=st(i[6]),mob=/^55\d{2}9\d{8}$/.test(i[3]);
+    var maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(i[0]+" "+city(i))+(/^ChIJ/.test(i[6])?"&query_place_id="+i[6]:"");
+    var wa=mob?'<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/'+i[3]+'?text='+encodeURIComponent(S.msg.replace(/\{nome\}/g,i[0]))+'">WhatsApp</a>':'';wa+='<a class="btn" target="_blank" rel="noopener" href="tel:+'+i[3]+'">Ligar</a>';
+    var opts=Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(k==s?" selected":"")+'>'+ST[k]+'</option>'}).join("");
+    var rate=i[4]?"★ "+i[4]+" ("+i[5]+")":(i[8]===2?"Achada na busca automática":"Sem avaliações");
+    return '<div class="card" data-s="'+s+'"><div><h2>'+esc(i[0])+'</h2><div class="meta">'+esc(i[1])+" · "+esc(city(i))+" · "+esc(i[2])+'</div><div class="meta">'+rate+" · "+(i[3]?fmt(i[3]):"")+'</div></div><div class="row"><a class="btn" target="_blank" rel="noopener" href="'+maps+'">Ver no Maps</a>'+(i[3]?wa:"")+'<select data-id="'+esc(i[6])+'" aria-label="Status de '+esc(i[0])+'">'+opts+'</select></div></div>'
+  }).join("");
+  document.getElementById("list").innerHTML=out||'<p class="meta">Nenhuma empresa encontrada com esses filtros.</p>';
+}
+document.getElementById("cats").addEventListener("click",function(e){var b=e.target.closest(".chip");if(b){cat=b.dataset.c;render()}});
+document.getElementById("list").addEventListener("change",function(e){var s=e.target.closest("select");if(s){S.status[s.dataset.id]=s.value;save();render()}});
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("st").addEventListener("change",render);
+var m=document.getElementById("msg");m.value=S.msg;
+m.addEventListener("input",function(){S.msg=m.value;save();render()});
+document.getElementById("a-b").addEventListener("click",function(){
+  var n=document.getElementById("a-n").value.trim(),p=document.getElementById("a-p").value.replace(/\D/g,""),c=document.getElementById("a-c").value.trim()||"Outros";
+  if(!n)return;
+  if(p&&p.indexOf("55")!==0)p="55"+p;
+  var ci=document.getElementById("a-ci").value.trim()||"Outra cidade";S.extra.push([n,c,"Adicionada por mim",p,0,0,"x"+Date.now(),ci,1]);save();
+  ["a-n","a-p","a-c","a-ci"].forEach(function(id){document.getElementById(id).value=""});render();
+});
+document.getElementById("ct").addEventListener("change",function(e){CT=e.target.value;render()});
+var CATMAP={"padaria":"Alimentação","restaurante":"Alimentação","barbearia":"Beleza","salão de beleza":"Beleza","oficina mecânica":"Oficinas","oficina de motos":"Oficinas","materiais de construção":"Construção"};
+function norm(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()}
+var mcpP=Promise.resolve(MCP);
+async function auto(){
+  var b=document.getElementById("g-auto"),s=document.getElementById("g-s");
+  var c=document.getElementById("g-c").value,ci=document.getElementById("g-ci").value.trim(),uf=document.getElementById("g-uf").value;
+  if(!ci){s.textContent="Digite a cidade.";return}
+  var mcp=null;try{mcp=mcpP?await mcpP:null}catch(e){}
+  if(!mcp){s.textContent="A busca automática não está disponível aqui. Use o botão do Google Maps.";return}
+  b.disabled=true;s.textContent="Buscando...";
+  try{
+    var r=await mcp.callTool("TomTom Maps","tomtom-fuzzy-search",{query:c+" "+ci+" "+uf,countries:["BR"],limit:100,response_detail:"full"});
+    var d=r&&r.payload;if(typeof d==="string")d=JSON.parse(d);
+    var fs=(d&&d.features)||[],n=0,cd=null,have={};
+    all().forEach(function(i){have[norm(i[0])+"|"+i[3]]=1});
+    fs.forEach(function(f){
+      var p=f.properties||{},poi=p.poi,a=p.address||{};
+      if(p.type!=="POI"||!poi||!poi.name)return;
+      if(norm(a.municipality)!==norm(ci)||a.countrySubdivisionCode!==uf)return;
+      var ph=String(poi.phone||"").replace(/\D/g,"");if(ph&&ph.length<=11)ph="55"+ph;
+      var k=norm(poi.name)+"|"+ph;if(have[k])return;have[k]=1;
+      cd=a.municipality+(uf==="PR"?"":" – "+uf);
+      S.extra.push([poi.name,CATMAP[c]||c.charAt(0).toUpperCase()+c.slice(1),a.freeformAddress||a.streetName||"",ph,0,0,"t"+f.id,cd,2]);n++;
+    });
+    save();
+    if(n){CT=cd;cat="";render();s.textContent=n+" empresa(s) adicionada(s) de "+cd+". Abra no Maps e veja se têm site."}
+    else s.textContent="Nenhuma empresa nova encontrada. Tente outra categoria ou outra grafia da cidade.";
+  }catch(e){
+    var m={server_not_connected:"Falta configurar a chave do TomTom no servidor (veja o LEIAME).",needs_reauth:"Reconecte o TomTom Maps em Configurações > Conectores.",not_in_manifest:"Permita o uso do TomTom neste painel.",approval_required:"Permita o uso do TomTom neste painel.",consent_required:"Senha incorreta. Recarregue a página e digite de novo.",server_unavailable:"O TomTom não respondeu. Tente de novo em instantes.",tool_error:"A busca falhou. Tente outra cidade ou categoria."};
+    s.textContent=m[e&&e.code]||"Não foi possível buscar agora.";
+  }finally{b.disabled=false}
+}
+document.getElementById("g-auto").addEventListener("click",auto);
+var RULES="Você cria sites. Responda SOMENTE com um arquivo HTML completo (de <!DOCTYPE html> até </html>), sem explicações e sem blocos de código markdown. Regras: um único arquivo com CSS e JavaScript embutidos; português do Brasil; responsivo para celular; visual profissional e original, com paleta e tipografia adequadas ao tipo de negócio (pode usar Google Fonts); sem imagens externas (use CSS, emojis ou SVG inline); botão de WhatsApp com link https://wa.me/55DDDNUMERO (use o número do pedido, se houver, senão deixe 5500000000000); inclua endereço, horários e contato quando fizerem sentido; até cerca de 15 KB.";
+var turns=[],lastHtml="",ctl=null,DL=null,sampleP=null;
+sampleP=Promise.resolve(SAMPLE);
+DL=DLSHIM;
+function getHtml(t){var m=t.match(/```(?:html)?\s*([\s\S]*?)```/);if(m)t=m[1];var i=t.search(/<!doctype html|<html/i);return i>=0?t.slice(i).trim():""}
+function setTab(t){["p","s"].forEach(function(k){document.getElementById("tab-"+k).hidden=(k!==t)});document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===t?"true":"false")})}
+document.querySelector(".tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(b)setTab(b.dataset.t)});
+async function aiRun(msg,first){
+  var s=document.getElementById("ai-s"),go=document.getElementById("ai-go"),adj=document.getElementById("ai-adj"),stop=document.getElementById("ai-stop");
+  var sample=null;try{sample=sampleP?await sampleP:null}catch(e){}
+  if(!sample){s.textContent="A IA não está disponível nesta tela.";return}
+  if(first)turns=[];var see=false;if(first&&PH.length){try{var lim=await sample.limits();see=!!(lim&&lim.images)}catch(e){}}
+  turns.push({role:"user",content:aiPrompt(msg,first,see)});
+  ctl=new AbortController();go.disabled=adj.disabled=true;stop.hidden=false;s.textContent="Pensando...";
+  try{
+    var op={cache:false,signal:ctl.signal,onText:function(o){s.textContent="Escrevendo o site... "+o.text.length+" caracteres"}};if(first&&see)op.images=PH.map(toBlob);var r=await sample(turns,op);
+    var h=putPhotos(getHtml(r.text));
+    if(!h){turns.pop();s.textContent="A IA não devolveu um site. Tente descrever de outro jeito.";return}
+    turns.push({role:"assistant",content:r.text});lastHtml=h;
+    var f=document.getElementById("ai-f");f.hidden=false;f.srcdoc=h;
+    document.getElementById("ai-dl").hidden=false;document.getElementById("ai-ref").hidden=false;
+    s.textContent=r.truncated?"O site ficou longo e foi cortado. Peça um ajuste para simplificar.":"Pronto. Veja a prévia abaixo.";
+  }catch(e){
+    turns.pop();
+    var m={cancelled:"Parado.",not_granted:"Senha incorreta. Recarregue a página e digite de novo.",rate_limited:"Muitos pedidos seguidos. Espere um pouco.",prompt_too_large:"A conversa ficou longa. Clique em Criar site para recomeçar."};
+    s.textContent=m[e&&e.code]||"Não foi possível criar agora.";
+  }finally{go.disabled=adj.disabled=false;stop.hidden=true}
+}
+document.getElementById("ai-go").addEventListener("click",function(){var v=document.getElementById("ai-p").value.trim();if(!v){document.getElementById("ai-s").textContent="Descreva o site que você quer.";return}aiRun(v,true)});
+document.getElementById("ai-adj").addEventListener("click",function(){var t=document.getElementById("ai-r"),v=t.value.trim();if(!v||!lastHtml)return;t.value="";aiRun(v,false)});
+document.getElementById("ai-stop").addEventListener("click",function(){if(ctl)ctl.abort()});
+document.getElementById("ai-dl").addEventListener("click",function(){var s=document.getElementById("ai-s");if(!DL||!lastHtml){s.textContent="O download não está disponível aqui.";return}DL.save({filename:"site.html",data:lastHtml}).catch(function(e){if(!e||e.code!=="declined")s.textContent="Não foi possível baixar o arquivo."})});
+var PH=[];
+function aiThumbs(){document.getElementById("ai-t").innerHTML=PH.map(function(u,k){return '<div><img src="'+u+'" alt="Foto '+(k+1)+'"><button class="btn" data-k="'+k+'" aria-label="Remover foto '+(k+1)+'">×</button></div>'}).join("")}
+function shrink(f){return new Promise(function(ok,no){var r=new FileReader();r.onerror=no;r.onload=function(){var im=new Image();im.onerror=no;im.onload=function(){var q=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*q);c.height=Math.round(im.height*q);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.72))};im.src=r.result};r.readAsDataURL(f)})}
+function toBlob(u){var p=u.split(","),b=atob(p[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:"image/jpeg"})}
+function putPhotos(h){return h.replace(/\{\{FOTO(\d+)\}\}/g,function(_,k){return PH[k-1]||""})}
+function aiPrompt(msg,first,see){
+  var n=PH.length;
+  if(!first)return "Ajuste pedido (devolva o HTML completo atualizado, sem explicações): "+msg+(n?" Mantenha os marcadores {{FOTO1}} a {{FOTO"+n+"}} exatamente como estão nas tags img.":"");
+  var r=RULES;
+  if(n)r=r.replace("sem imagens externas (use CSS, emojis ou SVG inline)","sem imagens externas além das fotos fornecidas (para o resto use CSS, emojis ou SVG inline)")
+   +" Foram enviadas "+n+" fotos reais do negócio"+(see?" (veja as imagens anexas, na mesma ordem)":"")+". Use cada foto no máximo uma vez, com <img src=\"{{FOTO1}}\" alt=\"...\"> até {{FOTO"+n+"}}, a melhor no topo, com object-fit:cover e proporção fixa, e escreva um alt descritivo. Nunca escreva dados base64 nem outro endereço de imagem.";
+  return r+"\n\nPedido do cliente: "+msg;
+}
+document.getElementById("ai-i").addEventListener("change",async function(e){
+  var s=document.getElementById("ai-s"),fs=Array.prototype.slice.call(e.target.files);e.target.value="";s.textContent="";
+  for(var k=0;k<fs.length;k++){if(PH.length>=6){s.textContent="Limite de 6 fotos.";break}try{PH.push(await shrink(fs[k]))}catch(x){s.textContent="Uma das fotos não pôde ser lida."}}
+  aiThumbs()});
+document.getElementById("ai-t").addEventListener("click",function(e){var b=e.target.closest("button");if(b){PH.splice(+b.dataset.k,1);aiThumbs()}});
+function gen(){var c=document.getElementById("g-c").value,ci=document.getElementById("g-ci").value.trim(),uf=document.getElementById("g-uf").value;document.getElementById("g-a").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(c+" em "+(ci?ci+" ":"")+uf)}
+document.getElementById("g-c").addEventListener("change",gen);
+document.getElementById("g-uf").addEventListener("change",gen);
+document.getElementById("g-ci").addEventListener("input",gen);
+gen();
+render();
+</script>
+</body>
+</html>
